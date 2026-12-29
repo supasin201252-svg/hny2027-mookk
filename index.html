@@ -52,7 +52,7 @@
       position: fixed;
       top: 16px;
       right: 16px;
-      z-index: 70;
+      z-index: 85;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -285,7 +285,7 @@
       background: var(--glass);
       border: 1px solid var(--glass-border);
       border-radius: 26px;
-      padding: 30px 24px;
+      padding: 28px 22px;
       backdrop-filter: blur(14px);
       box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
     }
@@ -297,7 +297,7 @@
       background: linear-gradient(90deg, #fff6d6, #ffd97d, #ffb6c9);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     h2 {
       font-size: clamp(20px, 4vw, 26px);
@@ -309,8 +309,46 @@
     p.subtitle {
       font-size: clamp(15px, 3vw, 17px);
       color: var(--text-sub);
-      line-height: 1.75;
-      margin-bottom: 22px;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    /* กล่องนับถอยหลังปีใหม่ 2027 */
+    .countdown-box {
+      margin: 8px 0 18px;
+      padding: 12px 10px;
+      border-radius: 18px;
+      background: rgba(6, 12, 30, 0.6);
+      border: 1px solid rgba(255, 217, 125, 0.32);
+    }
+    .countdown-label {
+      font-size: 12px;
+      color: var(--gold);
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .cd-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 4px;
+    }
+    .cd-num {
+      font-size: clamp(20px, 5vw, 26px);
+      font-weight: 700;
+      color: #fff6d6;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .cd-unit {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
     }
 
     .btn-row {
@@ -355,11 +393,12 @@
 
     /* ฉากจุดชนวนพลุด้วยการลากนิ้ว */
     #sceneFireworksLaunch {
-      justify-content: space-between;
+      justify-content: flex-start;
       padding-top: 64px;
       padding-bottom: 18px;
       touch-action: none;
       user-select: none;
+      pointer-events: none;
     }
     .fw-top-card {
       padding: 14px 20px;
@@ -384,9 +423,21 @@
     #fuseLayer {
       position: fixed;
       inset: 0;
-      z-index: 18;
+      z-index: 22;
       pointer-events: auto;
       touch-action: none;
+    }
+
+    /* ปุ่มดูคำอวยพร ลอยอยู่บนสุดทุกเลเยอร์ แก้ปัญหาคลิกไม่ติด 100% */
+    #toHnyMsgBtn {
+      position: fixed;
+      top: 175px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      display: none;
+      box-shadow: 0 10px 28px rgba(255, 79, 135, 0.55);
+      animation: fadeUp 0.5s ease;
     }
 
     /* การ์ดความทรงจำ (หลังกดตกลง) */
@@ -465,7 +516,7 @@
       top: 62px;
       left: 50%;
       transform: translateX(-50%) translateY(-110px);
-      z-index: 90;
+      z-index: 95;
       background: rgba(16, 26, 58, 0.94);
       border: 1px solid rgba(255, 217, 125, 0.5);
       color: var(--text-main);
@@ -513,11 +564,22 @@
     </div>
   </div>
 
-  <!-- ฉากที่ 1: หน้าแรก -->
+  <!-- ฉากที่ 1: หน้าแรก + นับถอยหลังปีใหม่ 2027 -->
   <section class="scene active" id="sceneIntro">
     <div class="card">
       <h1>ถึง...คุณมุก</h1>
       <p class="subtitle">ผู้อันเป็นที่รักอันเป็นนิรันดร์ของผม ✨<br />คืนนี้ท้องฟ้าสวยมาก มีอะไรพิเศษอยากให้คุณมุกดูครับ</p>
+
+      <div class="countdown-box" id="countdownBox">
+        <div class="countdown-label" id="countdownLabel">⏳ นับถอยหลังสู่เที่ยงคืนปีใหม่ 2027</div>
+        <div class="countdown-grid" id="countdownGrid">
+          <div class="cd-item"><div class="cd-num" id="cdDays">00</div><div class="cd-unit">วัน</div></div>
+          <div class="cd-item"><div class="cd-num" id="cdHours">00</div><div class="cd-unit">ชั่วโมง</div></div>
+          <div class="cd-item"><div class="cd-num" id="cdMins">00</div><div class="cd-unit">นาที</div></div>
+          <div class="cd-item"><div class="cd-num" id="cdSecs">00</div><div class="cd-unit">วินาที</div></div>
+        </div>
+      </div>
+
       <div class="btn-row">
         <button class="btn btn-gold" id="toFireworksBtn">ไปจุดพลุปีใหม่ 2027 🎆</button>
       </div>
@@ -526,14 +588,14 @@
 
   <!-- ฉากที่ 2: ลากนิ้วจุดชนวนพลุเอง -->
   <section class="scene" id="sceneFireworksLaunch">
-    <div class="card fw-top-card" style="position: relative; z-index: 30;">
+    <div class="card fw-top-card">
       <div class="fw-counter" id="fwCounter">จุดชนวนพลุแล้ว 0 / 5 นัด</div>
       <div class="fw-tip">แตะและลากนิ้วให้ประกายไฟไปแตะที่ <b>ปลายชนวนพลุ</b> ด้านล่าง 🔥</div>
-      <div class="btn-row" style="margin-top: 10px;">
-        <button class="btn btn-primary btn-sm" id="toHnyMsgBtn" style="display: none;">ดูคำอวยพร Happy New Year →</button>
-      </div>
     </div>
   </section>
+
+  <!-- ปุ่มดูคำอวยพร (อยู่นอก section และ z-index สูงสุด) -->
+  <button class="btn btn-primary" id="toHnyMsgBtn">ดูคำอวยพร Happy New Year →</button>
 
   <!-- Canvas สำหรับบ้องพลุ ชนวน และประกายไฟตามนิ้ว -->
   <canvas id="fuseLayer" style="display:none;"></canvas>
@@ -600,8 +662,37 @@
   <div id="toast">บันทึกแล้ว</div>
 
   <script>
-    // ====== ตั้งค่า Google Apps Script Web App URL (Cloud Backup -> Google Drive) ======
+    // ====== ตั้งค่า Google Apps Script Web App URL (Cloud Backup + แจ้งเตือนเมื่อกดตกลง) ======
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbww9QJYulJARD3eQk7xtykG5iIQr2BthVDncvSuuiClI3AXs8F8q6qdArZW5ZKnTlCBUg/exec';
+
+    // ====== นับถอยหลังสู่เที่ยงคืนปีใหม่ 2027 (เวลาประเทศไทย GMT+7) ======
+    const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = NEW_YEAR_TARGET - now;
+      const labelEl = document.getElementById('countdownLabel');
+      const gridEl = document.getElementById('countdownGrid');
+
+      if (diff <= 0) {
+        labelEl.textContent = '🎉 เข้าสู่ปีใหม่ 2027 แล้วครับคุณมุก!';
+        gridEl.style.display = 'none';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
 
     // ====== ระบบเสียงสังเคราะห์ & เพลงพื้นหลังโรแมนติก (Web Audio API) ======
     let audioCtx = null;
@@ -613,24 +704,17 @@
     function ensureAudioCtx() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) {
-          audioCtx = new AudioContextClass();
-        }
+        if (AudioContextClass) audioCtx = new AudioContextClass();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     }
 
-    // สร้าง Noise Buffer สำหรับเสียงชนวนพลุ / พลุพุ่ง / พลุระเบิด
     function createNoiseBuffer(duration = 1) {
       const sampleRate = audioCtx.sampleRate;
       const length = Math.floor(sampleRate * duration);
       const buffer = audioCtx.createBuffer(1, length, sampleRate);
       const data = buffer.getChannelData(0);
-      for (let i = 0; i < length; i++) {
-        data[i] = Math.random() * 2 - 1;
-      }
+      for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
       return buffer;
     }
 
@@ -668,8 +752,6 @@
     function playFireworkBoom() {
       if (!soundEnabled || !audioCtx) return;
       const now = audioCtx.currentTime;
-
-      // เสียงทุ้มระเบิด
       const osc = audioCtx.createOscillator();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(150, now);
@@ -681,7 +763,6 @@
       osc.start(now);
       osc.stop(now + 0.52);
 
-      // เสียงแตกกระจาย (crackle)
       const noise = audioCtx.createBufferSource();
       noise.buffer = createNoiseBuffer(0.75);
       const filter = audioCtx.createBiquadFilter();
@@ -695,12 +776,11 @@
       noise.start(now);
     }
 
-    // ทำนองเพลงกล่องดนตรี/เปียโนโรแมนติก
     const melodyNotes = [
-      523.25, 659.25, 783.99, 987.77, // Cmaj7
-      880.00, 783.99, 659.25, 587.33, // Am / Dm
-      523.25, 659.25, 783.99, 659.25, // F / C
-      587.33, 523.25, 493.88, 523.25  // G -> C
+      523.25, 659.25, 783.99, 987.77,
+      880.00, 783.99, 659.25, 587.33,
+      523.25, 659.25, 783.99, 659.25,
+      587.33, 523.25, 493.88, 523.25
     ];
     const bassNotes = [
       130.81, 130.81, 130.81, 130.81,
@@ -731,9 +811,7 @@
         const m = melodyNotes[bgmStep % melodyNotes.length];
         const b = bassNotes[bgmStep % bassNotes.length];
         playNote(m, 0.9, 0.045, 'triangle');
-        if (bgmStep % 2 === 0) {
-          playNote(b, 1.6, 0.035, 'sine');
-        }
+        if (bgmStep % 2 === 0) playNote(b, 1.6, 0.035, 'sine');
         bgmStep++;
       }, 620);
     }
@@ -747,7 +825,7 @@
 
     soundBtn.addEventListener('click', () => toggleSound());
 
-    // ====== Toast แจ้งเตือน ======
+    // ====== Toast ======
     let toastTimer;
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -757,7 +835,7 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
-    // ====== ระบบสำรองรูปขึ้น Google Drive ผ่าน GAS Web App ======
+    // ====== สำรองรูปขึ้น Google Drive ผ่าน GAS ======
     async function uploadToCloud(imageBase64, type) {
       if (!GAS_WEBAPP_URL) return;
       try {
@@ -1047,7 +1125,7 @@
         const tipX = r.x;
         const tipY = r.y + r.fuseLen;
         const dist = Math.hypot(px - tipX, py - tipY);
-        if (dist <= 32) {
+        if (dist <= 34) {
           r.state = 'burning';
           playFuseSizzle();
           addSparkBurst(tipX, tipY, 14);
@@ -1110,7 +1188,12 @@
               launchRocket(r.x, r.y - 40, window.innerHeight * (0.14 + Math.random() * 0.2), r.color);
               document.getElementById('fwCounter').textContent = `จุดชนวนพลุแล้ว ${litCount} / ${totalRockets} นัด`;
               if (litCount >= totalRockets) {
-                document.getElementById('toHnyMsgBtn').style.display = 'inline-block';
+                const nextBtn = document.getElementById('toHnyMsgBtn');
+                nextBtn.style.display = 'inline-block';
+                nextBtn.style.pointerEvents = 'auto';
+                fuseCanvas.style.pointerEvents = 'none';
+                fuseActive = false;
+                fuseCanvas.style.display = 'none';
                 showToast('🎆 จุดพลุครบทุกนัดแล้ว! กดดูคำอวยพรได้เลยครับ');
               }
             }
@@ -1172,13 +1255,24 @@
     function showScene(id) {
       document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
+      const nextBtn = document.getElementById('toHnyMsgBtn');
+
       if (id === 'sceneFireworksLaunch') {
-        fuseActive = true;
-        fuseCanvas.style.display = 'block';
-        layoutRockets();
+        if (litCount < totalRockets) {
+          fuseActive = true;
+          fuseCanvas.style.display = 'block';
+          fuseCanvas.style.pointerEvents = 'auto';
+          nextBtn.style.display = 'none';
+          layoutRockets();
+        } else {
+          fuseActive = false;
+          fuseCanvas.style.display = 'none';
+          nextBtn.style.display = 'inline-block';
+        }
       } else {
         fuseActive = false;
         fuseCanvas.style.display = 'none';
+        nextBtn.style.display = 'none';
       }
     }
 
@@ -1196,7 +1290,7 @@
       showScene('sceneProposal');
     });
 
-    // ====== ขอเป็นแฟน & อ้อน 3 รอบ ======
+    // ====== ขอเป็นแฟน & อ้อน 3 รอบ + แจ้งเตือนเมื่อกดตกลง ======
     let noCount = 0;
     const pleadTexts = [
       { title: 'แน่ใจเหรอครับ ว่าจะไม่เป็นแฟนกันจริงๆ หรอ? 🥺', sub: 'ลองคิดดูอีกทีนะ ผมตั้งใจทำเว็บนี้ให้คุณมุกเลยครับ' },
@@ -1217,6 +1311,16 @@
     });
 
     document.getElementById('yesBtn').addEventListener('click', () => {
+      // ส่งแจ้งเตือนเข้า Gmail ผ่าน Google Apps Script
+      if (GAS_WEBAPP_URL) {
+        fetch(GAS_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ type: 'accepted', noCount })
+        }).catch(err => console.warn('Notify failed:', err));
+      }
+
       showScene('sceneCelebrate');
       burstCelebration();
       spawnHearts();
