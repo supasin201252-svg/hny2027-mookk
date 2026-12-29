@@ -45,7 +45,7 @@
       pointer-events: none;
     }
     canvas#skyCanvas { z-index: 1; }
-    canvas#fwCanvas { z-index: 15; }
+    canvas#fwCanvas { z-index: 55; pointer-events: none; }
 
     /* ปุ่มเปิด-ปิดเสียงและเพลงพื้นหลัง มุมขวาบน */
     #soundToggleBtn {
@@ -666,7 +666,52 @@
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbww9QJYulJARD3eQk7xtykG5iIQr2BthVDncvSuuiClI3AXs8F8q6qdArZW5ZKnTlCBUg/exec';
 
     // ====== นับถอยหลังสู่เที่ยงคืนปีใหม่ 2027 (เวลาประเทศไทย GMT+7) ======
-    const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
+    // ====== ตรวจสอบโหมดเจ้าของ (เติม ?admin=1 ต่อท้ายลิงก์) ======
+const IS_OWNER = new URLSearchParams(window.location.search).get('admin') === '1';
+
+// ====== นับถอยหลังสู่เที่ยงคืนปีใหม่ 2027 (เวลาประเทศไทย GMT+7) ======
+const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
+
+function updateCountdown() {
+  const now = Date.now();
+  const diff = NEW_YEAR_TARGET - now;
+  const labelEl = document.getElementById('countdownLabel');
+  const gridEl = document.getElementById('countdownGrid');
+  const startBtn = document.getElementById('toFireworksBtn');
+
+  if (diff <= 0 || IS_OWNER) {
+    labelEl.textContent = IS_OWNER
+      ? '🛠️ โหมดเจ้าของ (เตรียมรูปและข้อความก่อนแชร์ได้)'
+      : '🎉 เข้าสู่ปีใหม่ 2027 แล้วครับคุณมุก!';
+    gridEl.style.display = IS_OWNER && diff > 0 ? 'grid' : 'none';
+    startBtn.disabled = false;
+    startBtn.style.opacity = '1';
+    startBtn.style.cursor = 'pointer';
+    startBtn.textContent = 'ไปจุดพลุปีใหม่ 2027 🎆';
+  } else {
+    labelEl.textContent = '⏳ นับถอยหลังสู่เที่ยงคืนปีใหม่ 2027';
+    gridEl.style.display = 'grid';
+    startBtn.disabled = true;
+    startBtn.style.opacity = '0.5';
+    startBtn.style.cursor = 'not-allowed';
+    startBtn.textContent = '🔒 รอเปิดพร้อมกันตอนเที่ยงคืนปีใหม่';
+  }
+
+  if (diff > 0) {
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const mins = Math.floor((diff / (1000 * 60)) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+
+    document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+    document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+    document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+    document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+  }
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
 
     function updateCountdown() {
       const now = Date.now();
