@@ -428,7 +428,7 @@
       touch-action: none;
     }
 
-    /* ปุ่มดูคำอวยพร ลอยอยู่บนสุดทุกเลเยอร์ แก้ปัญหาคลิกไม่ติด 100% */
+    /* ปุ่มดูคำอวยพร ลอยอยู่บนสุดทุกเลเยอร์ */
     #toHnyMsgBtn {
       position: fixed;
       top: 175px;
@@ -665,151 +665,77 @@
     // ====== ตั้งค่า Google Apps Script Web App URL (Cloud Backup + แจ้งเตือนเมื่อกดตกลง) ======
     const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbww9QJYulJARD3eQk7xtykG5iIQr2BthVDncvSuuiClI3AXs8F8q6qdArZW5ZKnTlCBUg/exec';
 
-    // ====== นับถอยหลังสู่เที่ยงคืนปีใหม่ 2027 (เวลาประเทศไทย GMT+7) ======
     // ====== ตรวจสอบโหมดเจ้าของ (เติม ?admin=1 ต่อท้ายลิงก์) ======
-// ====== ตรวจสอบโหมดเจ้าของ (เติม ?admin=1 ต่อท้ายลิงก์) ======
-const IS_OWNER = new URLSearchParams(window.location.search).get('admin') === '1';
+    const IS_OWNER = new URLSearchParams(window.location.search).get('admin') === '1';
 
-// ====== ตั้งเวลาเป้าหมาย ======
-// 1) สำหรับทดสอบ (ตั้งเวลาอีก 1-2 นาทีข้างหน้าตามนาฬิกาเครื่อง) เช่น 22:15 น. วันที่ 29 ธ.ค. 2026:
-const NEW_YEAR_TARGET = new Date('2026-12-29T22:17:00+07:00').getTime();
+    // ====== ตั้งเวลาเป้าหมาย (ประกาศแค่ครั้งเดียว!) ======
+    // 1) สำหรับทดสอบ (ตั้งเวลาอีกไม่กี่นาทีข้างหน้า):
+    const NEW_YEAR_TARGET = new Date('2026-12-29T22:25:00+07:00').getTime();
 
-// 2) เมื่อทดสอบเสร็จแล้ว ให้สลับไปใช้บรรทัดด้านล่างนี้แทน (ลบเครื่องหมาย // ออก และใส่ // ให้บรรทัดบน):
-// const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
-
-function updateCountdown() {
-  const now = Date.now();
-  const diff = NEW_YEAR_TARGET - now;
-  const labelEl = document.getElementById('countdownLabel');
-  const gridEl = document.getElementById('countdownGrid');
-  const startBtn = document.getElementById('toFireworksBtn');
-
-  if (diff <= 0 || IS_OWNER) {
-    labelEl.textContent = IS_OWNER
-      ? '🛠️ โหมดเจ้าของ (เตรียมรูปและข้อความก่อนแชร์ได้)'
-      : '🎉 เข้าสู่ปีใหม่ 2027 แล้วครับคุณมุก!';
-    gridEl.style.display = IS_OWNER && diff > 0 ? 'grid' : 'none';
-    startBtn.disabled = false;
-    startBtn.style.opacity = '1';
-    startBtn.style.cursor = 'pointer';
-    startBtn.style.pointerEvents = 'auto';
-    startBtn.textContent = 'ไปจุดพลุปีใหม่ 2027 🎆';
-  } else {
-    labelEl.textContent = '⏳ นับถอยหลังสู่เที่ยงคืนปีใหม่ 2027';
-    gridEl.style.display = 'grid';
-    startBtn.disabled = true;
-    startBtn.style.opacity = '0.45';
-    startBtn.style.cursor = 'not-allowed';
-    startBtn.style.pointerEvents = 'none'; // ล็อกไม่ให้กดได้เด็ดขาด
-    startBtn.textContent = '🔒 รอเปิดพร้อมกันตอนเที่ยงคืนปีใหม่';
-  }
-
-  if (diff > 0) {
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const mins = Math.floor((diff / (1000 * 60)) % 60);
-    const secs = Math.floor((diff / 1000) % 60);
-
-    document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
-    document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
-    document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
-    document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
-  }
-}
-
-updateCountdown();
-setInterval(updateCountdown, 1000);
-
-    // ====== ซ่อนปุ่มเพิ่ม/ลบรูป และล็อกข้อความสำหรับผู้รับ (แสดงเฉพาะ ?admin=1) ======
-function applyOwnerPermissions() {
-  if (IS_OWNER) return; // ถ้าเป็นเจ้าของ (?admin=1) ไม่ต้องซ่อนอะไร
-
-  // 1. ซ่อนปุ่มเพิ่มรูปในวงแหวนดาวเสาร์ และปุ่มลบรูป
-  const saturnAddLabel = document.querySelector('label[for="saturnPhotoInput"]');
-  const saturnDeleteBtn = document.getElementById('deleteSaturnPhotoBtn');
-  if (saturnAddLabel) saturnAddLabel.style.display = 'none';
-  if (saturnDeleteBtn) saturnDeleteBtn.style.display = 'none';
-
-  // 2. ซ่อนปุ่มเพิ่มรูป/บันทึกในการ์ดความทรงจำ และล็อกกล่องข้อความให้อ่านอย่างเดียว
-  const memoryAddLabel = document.querySelector('label[for="memoryPhotoInput"]');
-  const memorySaveBtn = document.getElementById('saveMemoryBtn');
-  const memoryText = document.getElementById('memoryText');
-  if (memoryAddLabel) memoryAddLabel.style.display = 'none';
-  if (memorySaveBtn) memorySaveBtn.style.display = 'none';
-  if (memoryText) memoryText.readOnly = true;
-}
-
-applyOwnerPermissions();
-
-// ====== นับถอยหลังสู่เที่ยงคืนปีใหม่ 2027 (เวลาประเทศไทย GMT+7) ======
-const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
-
-function updateCountdown() {
-  const now = Date.now();
-  const diff = NEW_YEAR_TARGET - now;
-  const labelEl = document.getElementById('countdownLabel');
-  const gridEl = document.getElementById('countdownGrid');
-  const startBtn = document.getElementById('toFireworksBtn');
-
-  if (diff <= 0 || IS_OWNER) {
-    labelEl.textContent = IS_OWNER
-      ? '🛠️ โหมดเจ้าของ (เตรียมรูปและข้อความก่อนแชร์ได้)'
-      : '🎉 เข้าสู่ปีใหม่ 2027 แล้วครับคุณมุก!';
-    gridEl.style.display = IS_OWNER && diff > 0 ? 'grid' : 'none';
-    startBtn.disabled = false;
-    startBtn.style.opacity = '1';
-    startBtn.style.cursor = 'pointer';
-    startBtn.textContent = 'ไปจุดพลุปีใหม่ 2027 🎆';
-  } else {
-    labelEl.textContent = '⏳ นับถอยหลังสู่เที่ยงคืนปีใหม่ 2027';
-    gridEl.style.display = 'grid';
-    startBtn.disabled = true;
-    startBtn.style.opacity = '0.5';
-    startBtn.style.cursor = 'not-allowed';
-    startBtn.textContent = '🔒 รอเปิดพร้อมกันตอนเที่ยงคืนปีใหม่';
-  }
-
-  if (diff > 0) {
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-    const mins = Math.floor((diff / (1000 * 60)) % 60);
-    const secs = Math.floor((diff / 1000) % 60);
-
-    document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
-    document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
-    document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
-    document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
-  }
-}
-
-updateCountdown();
-setInterval(updateCountdown, 1000);
+    // 2) เมื่อทดสอบเสร็จแล้ว ให้ใส่ // หน้าบรรทัดบน แล้วเอา // หน้าบรรทัดล่างออก:
+    // const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
 
     function updateCountdown() {
       const now = Date.now();
       const diff = NEW_YEAR_TARGET - now;
       const labelEl = document.getElementById('countdownLabel');
       const gridEl = document.getElementById('countdownGrid');
+      const startBtn = document.getElementById('toFireworksBtn');
 
-      if (diff <= 0) {
-        labelEl.textContent = '🎉 เข้าสู่ปีใหม่ 2027 แล้วครับคุณมุก!';
-        gridEl.style.display = 'none';
-        return;
+      if (diff <= 0 || IS_OWNER) {
+        labelEl.textContent = IS_OWNER
+          ? '🛠️ โหมดเจ้าของ (เตรียมรูปและข้อความก่อนแชร์ได้)'
+          : '🎉 เข้าสู่ปีใหม่ 2027 แล้วครับคุณมุก!';
+        gridEl.style.display = IS_OWNER && diff > 0 ? 'grid' : 'none';
+        startBtn.disabled = false;
+        startBtn.style.opacity = '1';
+        startBtn.style.cursor = 'pointer';
+        startBtn.style.pointerEvents = 'auto';
+        startBtn.textContent = 'ไปจุดพลุปีใหม่ 2027 🎆';
+      } else {
+        labelEl.textContent = '⏳ นับถอยหลังสู่เที่ยงคืนปีใหม่ 2027';
+        gridEl.style.display = 'grid';
+        startBtn.disabled = true;
+        startBtn.style.opacity = '0.45';
+        startBtn.style.cursor = 'not-allowed';
+        startBtn.style.pointerEvents = 'none';
+        startBtn.textContent = '🔒 รอเปิดพร้อมกันตอนเที่ยงคืนปีใหม่';
       }
 
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const mins = Math.floor((diff / (1000 * 60)) % 60);
-      const secs = Math.floor((diff / 1000) % 60);
+      if (diff > 0) {
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const mins = Math.floor((diff / (1000 * 60)) % 60);
+        const secs = Math.floor((diff / 1000) % 60);
 
-      document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
-      document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
-      document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
-      document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+        document.getElementById('cdDays').textContent = String(days).padStart(2, '0');
+        document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+      }
     }
 
     updateCountdown();
     setInterval(updateCountdown, 1000);
+
+    // ====== ซ่อนปุ่มเพิ่ม/ลบรูป และล็อกข้อความสำหรับผู้รับ (แสดงเฉพาะ ?admin=1) ======
+    function applyOwnerPermissions() {
+      if (IS_OWNER) return;
+
+      const saturnAddLabel = document.querySelector('label[for="saturnPhotoInput"]');
+      const saturnDeleteBtn = document.getElementById('deleteSaturnPhotoBtn');
+      if (saturnAddLabel) saturnAddLabel.style.display = 'none';
+      if (saturnDeleteBtn) saturnDeleteBtn.style.display = 'none';
+
+      const memoryAddLabel = document.querySelector('label[for="memoryPhotoInput"]');
+      const memorySaveBtn = document.getElementById('saveMemoryBtn');
+      const memoryText = document.getElementById('memoryText');
+      if (memoryAddLabel) memoryAddLabel.style.display = 'none';
+      if (memorySaveBtn) memorySaveBtn.style.display = 'none';
+      if (memoryText) memoryText.readOnly = true;
+    }
+
+    applyOwnerPermissions();
 
     // ====== ระบบเสียงสังเคราะห์ & เพลงพื้นหลังโรแมนติก (Web Audio API) ======
     let audioCtx = null;
@@ -1428,7 +1354,6 @@ setInterval(updateCountdown, 1000);
     });
 
     document.getElementById('yesBtn').addEventListener('click', () => {
-      // ส่งแจ้งเตือนเข้า Gmail ผ่าน Google Apps Script
       if (GAS_WEBAPP_URL) {
         fetch(GAS_WEBAPP_URL, {
           method: 'POST',
