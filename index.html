@@ -1543,6 +1543,31 @@
       });
     }
 
+    // ====== ดึงรูปจาก Google Drive (ผ่าน GAS doGet) ======
+    async function loadPhotosFromCloud() {
+      if (!GAS_WEBAPP_URL) return;
+      try {
+        const res = await fetch(GAS_WEBAPP_URL);
+        const data = await res.json();
+        if (data.status !== 'ok') return;
+
+        // โหลดรูปวงแหวนดาวเสาร์
+        if (Array.isArray(data.saturn) && data.saturn.length > 0) {
+          saturnPhotos = data.saturn;
+          renderSaturnRingPhotos();
+        }
+        // โหลดรูปการ์ดความทรงจำ
+        if (data.memory && data.memory.dataUrl) {
+          currentMemoryImage = data.memory.dataUrl;
+          const preview = document.getElementById('memoryPreview');
+          preview.src = data.memory.dataUrl;
+          preview.style.display = 'block';
+        }
+      } catch (err) {
+        console.warn('Load from Drive failed:', err);
+      }
+    }
+
     // ====== เริ่มทำงาน ======
     (async function init() {
       resizeCanvases();
@@ -1555,6 +1580,7 @@
         saturnPhotos = await dbGetAllSaturnPhotos();
         renderSaturnRingPhotos();
         await loadMemory();
+        await loadPhotosFromCloud();
       } catch (err) {
         console.warn('IndexedDB error:', err);
       }
