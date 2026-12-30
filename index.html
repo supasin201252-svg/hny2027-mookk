@@ -47,6 +47,32 @@
     canvas#skyCanvas { z-index: 1; }
     canvas#fwCanvas { z-index: 55; pointer-events: none; }
 
+    /* ปุ่มกลับหน้าหลัก มุมซ้ายบน */
+    #homeBtn {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 85;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 26, 58, 0.82);
+      border: 1px solid rgba(255, 217, 125, 0.45);
+      color: var(--gold);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      transition: transform 0.2s, background 0.2s;
+    }
+    #homeBtn:hover {
+      transform: translateY(-1px);
+      background: rgba(28, 42, 88, 0.94);
+    }
+
     /* ปุ่มเปิด-ปิดเสียงและเพลงพื้นหลัง มุมขวาบน */
     #soundToggleBtn {
       position: fixed;
@@ -206,13 +232,13 @@
     /* ปุ่มซูมดูวงแหวนดาวเสาร์ */
     #saturnHintBtn {
       position: fixed;
-      left: 20px;
-      bottom: 20px;
+      left: 16px;
+      bottom: 16px;
       z-index: 25;
       background: rgba(16, 26, 58, 0.8);
       border: 1px solid rgba(255, 217, 125, 0.45);
       color: var(--gold);
-      padding: 9px 15px;
+      padding: 8px 14px;
       border-radius: 999px;
       font-family: inherit;
       font-size: 13px;
@@ -224,6 +250,26 @@
     #saturnHintBtn:hover {
       transform: translateY(-2px);
       background: rgba(28, 42, 88, 0.92);
+    }
+    .hint-short { display: none; }
+
+    /* ปรับขนาดปุ่มสำหรับมือถือ */
+    @media (max-width: 600px) {
+      #saturnHintBtn {
+        left: 12px;
+        bottom: 12px;
+        padding: 6px 11px;
+        font-size: 11px;
+      }
+      .hint-full { display: none; }
+      .hint-short { display: inline; }
+      #homeBtn, #soundToggleBtn {
+        top: 12px;
+        padding: 7px 12px;
+        font-size: 12px;
+      }
+      #homeBtn { left: 12px; }
+      #soundToggleBtn { right: 12px; }
     }
 
     /* แผงควบคุมเมื่อซูมดาวเสาร์ */
@@ -538,7 +584,10 @@
   <canvas id="fwCanvas"></canvas>
   <div class="moon" id="moon"></div>
 
-  <!-- ปุ่มเปิด-ปิดเสียงและเพลงพื้นหลัง -->
+  <!-- ปุ่มกลับหน้าหลัก มุมซ้ายบน -->
+  <button id="homeBtn" aria-label="กลับหน้าหลัก">🏠 หน้าหลัก</button>
+
+  <!-- ปุ่มเปิด-ปิดเสียงและเพลงพื้นหลัง มุมขวาบน -->
   <button id="soundToggleBtn" aria-label="เปิดหรือปิดเสียง">🔇 เปิดเสียง</button>
 
   <!-- ดาวเสาร์ 3 มิติพร้อมวงแหวนรูปภาพ -->
@@ -550,7 +599,10 @@
     </div>
   </div>
 
-  <button id="saturnHintBtn">🪐 ซูมดูวงแหวนความทรงจำ</button>
+  <button id="saturnHintBtn">
+    <span class="hint-full">🪐 ซูมดูวงแหวนความทรงจำ</span>
+    <span class="hint-short">🪐 ดูวงแหวน</span>
+  </button>
 
   <!-- UI ตอนซูมดูดาวเสาร์ -->
   <div id="saturnZoomUI">
@@ -590,7 +642,7 @@
   <section class="scene" id="sceneFireworksLaunch">
     <div class="card fw-top-card">
       <div class="fw-counter" id="fwCounter">จุดชนวนพลุแล้ว 0 / 5 นัด</div>
-      <div class="fw-tip">แตะและลากนิ้วให้ประกายไฟไปแตะที่ <b>ปลายชนวนพลุ</b> ด้านล่าง 🔥</div>
+      <div class="fw-tip" id="fwTip">ลากประกายไฟไปแตะที่ปลายชนวนลูกที่ <b>1</b> ก่อนนะ 🔥</div>
     </div>
   </section>
 
@@ -669,30 +721,26 @@
     const IS_OWNER = new URLSearchParams(window.location.search).get('admin') === '1';
 
     // ====== กำหนดไฟล์รูปและข้อความที่อัปโหลดไว้บน GitHub (คู่กับ index.html) ======
-const STATIC_SATURN_PHOTOS = [
-  'saturn1.jpg',
-  'saturn2.jpg',
-  'saturn3.jpg',
-  'saturn4.jpg',
-  'saturn5.jpg',
-  'saturn6.jpg',
-  'saturn7.jpg',
-  'saturn8.jpg',
-  'saturn9.jpg',
-  'saturn10.jpg',
-  'saturn11.jpg',
-  // ถ้ามีรูปเพิ่มให้ใส่ต่อท้ายได้เลย เช่น 'saturn4.jpg',
-];
-const STATIC_MEMORY_IMAGE = 'memory.jpg';
-const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
+    const STATIC_SATURN_PHOTOS = [
+      'saturn1.jpg',
+      'saturn2.jpg',
+      'saturn3.jpg',
+      'saturn4.jpg',
+      'saturn5.jpg',
+      'saturn6.jpg',
+      'saturn7.jpg',
+      'saturn8.jpg',
+      'saturn9.jpg',
+      'saturn10.jpg',
+      'saturn11.jpg',
+    ];
+    const STATIC_MEMORY_IMAGE = 'memory.jpg';
+    const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
 
-    // ====== ตั้งเวลาเป้าหมาย (ประกาศแค่ครั้งเดียว!) ======
-    // 1) สำหรับทดสอบ (ตั้งเวลาอีกไม่กี่นาทีข้างหน้า):
+    // ====== ตั้งเวลาเป้าหมาย ======
+    // 1) สำหรับทดสอบ:
     const NEW_YEAR_TARGET = new Date('2026-12-29T22:25:00+07:00').getTime(); //เวลาทดสอบ
-
-    //const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime(); //ใช้งานจริง
-
-    // 2) เมื่อทดสอบเสร็จแล้ว ให้ใส่ // หน้าบรรทัดบน แล้วเอา // หน้าบรรทัดล่างออก:
+    // 2) เมื่อใช้งานจริง ให้ใส่ // หน้าบรรทัดบน และเอา // หน้าบรรทัดล่างออก:
     // const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
 
     function updateCountdown() {
@@ -1017,25 +1065,29 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
       requestAnimationFrame(drawStars);
     }
 
-    // ====== พลุระเบิด & จรวดพุ่งขึ้นฟ้า ======
+    // ====== พลุระเบิดเป็นรูปหัวใจ & จรวดพุ่งขึ้นฟ้า ======
     let particles = [];
     let flyingRockets = [];
-    const fwColors = ['#ffd97d', '#ff7aa2', '#8ad6ff', '#ffffff', '#b892ff', '#7dffb3'];
+    const fwColors = ['#ff7aa2', '#ffd97d', '#ff99c8', '#8ad6ff', '#ffb6c1'];
 
     function spawnFirework(x, y, baseColor) {
       playFireworkBoom();
       const color = baseColor || fwColors[Math.floor(Math.random() * fwColors.length)];
-      const count = 58;
+      const count = 82;
+      const scale = window.innerWidth < 600 ? 0.24 : 0.34;
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
-        const speed = Math.random() * 4.8 + 1.8;
+        const t = (Math.PI * 2 * i) / count;
+        // สมการเส้นโค้งรูปหัวใจ
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        const jitter = 0.92 + Math.random() * 0.16;
         particles.push({
           x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
+          vx: hx * scale * jitter,
+          vy: hy * scale * jitter,
           alpha: 1,
-          color,
-          r: Math.random() * 2.5 + 1.1
+          color: i % 5 === 0 ? '#fff6d6' : color,
+          r: Math.random() * 2.2 + 1.4
         });
       }
     }
@@ -1045,8 +1097,8 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
       flyingRockets.push({
         x: startX,
         y: startY,
-        vx: (Math.random() - 0.5) * 1.4,
-        vy: -10.5 - Math.random() * 2.5,
+        vx: (Math.random() - 0.5) * 1.1,
+        vy: -10.5 - Math.random() * 2.2,
         targetY,
         color
       });
@@ -1088,9 +1140,9 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
         const p = particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.045;
-        p.vx *= 0.985;
-        p.alpha -= 0.015;
+        p.vy += 0.025;
+        p.vx *= 0.975;
+        p.alpha -= 0.013;
         if (p.alpha <= 0) {
           particles.splice(i, 1);
           continue;
@@ -1109,10 +1161,10 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
       for (let i = 0; i < 6; i++) {
         setTimeout(() => {
           spawnFirework(
-            Math.random() * window.innerWidth * 0.7 + window.innerWidth * 0.15,
-            Math.random() * window.innerHeight * 0.42 + window.innerHeight * 0.12
+            Math.random() * window.innerWidth * 0.66 + window.innerWidth * 0.17,
+            Math.random() * window.innerHeight * 0.36 + window.innerHeight * 0.16
           );
-        }, i * 320);
+        }, i * 380);
       }
     }
 
@@ -1131,12 +1183,13 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
       }
     }
 
-    // ====== ระบบลากนิ้วจุดไฟที่ชนวนพลุเอง ======
+    // ====== ระบบลากนิ้วจุดไฟที่ชนวนพลุเอง (เรียงลำดับ 1 -> 5) ======
     let fuseRockets = [];
     let pointerSparks = [];
     let pointerDown = false;
     let pointerPos = { x: 0, y: 0 };
     let litCount = 0;
+    let nextOrder = 0; // ลำดับลูกถัดไปที่อนุญาตให้จุด (0 = ลูกที่ 1)
     const totalRockets = 5;
     let fuseActive = false;
 
@@ -1144,14 +1197,16 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
       const w = window.innerWidth;
       const h = window.innerHeight;
       const baseY = h - 98;
-      const margin = Math.max(44, w * 0.12);
-      const span = Math.max(100, w - margin * 2);
+      // ขยับพลุให้เรียงชิดกันตรงกลางมากขึ้นทั้งบนมือถือและคอม
+      const gap = Math.min(72, Math.max(48, (w - 64) / totalRockets));
+      const totalSpan = gap * (totalRockets - 1);
+      const startX = (w - totalSpan) / 2;
 
       if (fuseRockets.length === 0) {
         for (let i = 0; i < totalRockets; i++) {
           fuseRockets.push({
             id: i,
-            x: margin + (span * i) / (totalRockets - 1),
+            x: startX + gap * i,
             y: baseY,
             fuseLen: 52,
             state: 'ready',
@@ -1161,7 +1216,7 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
         }
       } else {
         fuseRockets.forEach((r, i) => {
-          r.x = margin + (span * i) / (totalRockets - 1);
+          r.x = startX + gap * i;
           r.y = baseY;
         });
       }
@@ -1183,15 +1238,22 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
     }
 
     function checkFuseCollision(px, py) {
-      for (const r of fuseRockets) {
-        if (r.state !== 'ready') continue;
-        const tipX = r.x;
-        const tipY = r.y + r.fuseLen;
-        const dist = Math.hypot(px - tipX, py - tipY);
-        if (dist <= 34) {
-          r.state = 'burning';
-          playFuseSizzle();
-          addSparkBurst(tipX, tipY, 14);
+      const target = fuseRockets[nextOrder];
+      if (!target || target.state !== 'ready') return;
+
+      const tipX = target.x;
+      const tipY = target.y + 10 + target.fuseLen;
+      const dist = Math.hypot(px - tipX, py - tipY);
+      if (dist <= 34) {
+        target.state = 'burning';
+        nextOrder++;
+        playFuseSizzle();
+        addSparkBurst(tipX, tipY, 14);
+        const tipEl = document.getElementById('fwTip');
+        if (nextOrder < totalRockets) {
+          tipEl.innerHTML = `เยี่ยมเลย! ต่อไปจุดลูกที่ <b>${nextOrder + 1}</b> นะครับ 🔥`;
+        } else {
+          tipEl.innerHTML = 'ครบทั้ง 5 นัดแล้ว! กำลังส่งหัวใจขึ้นฟ้า... 💖';
         }
       }
     }
@@ -1206,6 +1268,7 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
           fuseCtx.save();
           fuseCtx.translate(r.x, r.y);
 
+          // หัวจรวด
           fuseCtx.beginPath();
           fuseCtx.moveTo(0, -48);
           fuseCtx.lineTo(-15, -24);
@@ -1214,26 +1277,36 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
           fuseCtx.fillStyle = r.color;
           fuseCtx.fill();
 
+          // ลำตัวบ้องพลุ
           fuseCtx.fillStyle = '#f8f9fa';
           fuseCtx.fillRect(-12, -24, 24, 34);
           fuseCtx.fillStyle = r.color;
           fuseCtx.fillRect(-12, -12, 24, 9);
 
+          // ตัวเลขลำดับกำกับ (1-5) บนตัวบ้องพลุ
+          fuseCtx.fillStyle = r.id === nextOrder || r.state === 'burning' ? '#111827' : '#64748b';
+          fuseCtx.font = 'bold 14px "Noto Sans Thai", sans-serif';
+          fuseCtx.textAlign = 'center';
+          fuseCtx.textBaseline = 'middle';
+          fuseCtx.fillText(String(r.id + 1), 0, -2);
+
+          // ชนวน
           const remaining = 1 - r.burnProgress;
           const currentLen = r.fuseLen * remaining;
           fuseCtx.beginPath();
           fuseCtx.moveTo(0, 10);
           fuseCtx.quadraticCurveTo(6, 10 + currentLen * 0.5, 0, 10 + currentLen);
-          fuseCtx.strokeStyle = '#d4a373';
-          fuseCtx.lineWidth = 3.2;
+          fuseCtx.strokeStyle = r.id === nextOrder ? '#ffd97d' : '#b89468';
+          fuseCtx.lineWidth = r.id === nextOrder ? 3.8 : 2.6;
           fuseCtx.stroke();
 
-          if (r.state === 'ready') {
-            const pulse = 0.55 + Math.sin(Date.now() * 0.008 + r.id) * 0.25;
+          // วงกลมเรืองแสงเฉพาะลูกถัดไปที่ต้องจุด
+          if (r.state === 'ready' && r.id === nextOrder) {
+            const pulse = 0.55 + Math.sin(Date.now() * 0.009) * 0.3;
             fuseCtx.beginPath();
-            fuseCtx.arc(0, 10 + r.fuseLen, 10, 0, Math.PI * 2);
+            fuseCtx.arc(0, 10 + r.fuseLen, 12, 0, Math.PI * 2);
             fuseCtx.strokeStyle = `rgba(255, 217, 125, ${pulse})`;
-            fuseCtx.lineWidth = 2;
+            fuseCtx.lineWidth = 2.6;
             fuseCtx.stroke();
           }
 
@@ -1248,7 +1321,7 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
             if (r.burnProgress >= 1) {
               r.state = 'launched';
               litCount++;
-              launchRocket(r.x, r.y - 40, window.innerHeight * (0.14 + Math.random() * 0.2), r.color);
+              launchRocket(r.x, r.y - 40, window.innerHeight * (0.18 + Math.random() * 0.16), r.color);
               document.getElementById('fwCounter').textContent = `จุดชนวนพลุแล้ว ${litCount} / ${totalRockets} นัด`;
               if (litCount >= totalRockets) {
                 const nextBtn = document.getElementById('toHnyMsgBtn');
@@ -1314,13 +1387,21 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
     });
     window.addEventListener('pointerup', () => { pointerDown = false; });
 
-    // ====== เปลี่ยนฉาก ======
+    // ====== เปลี่ยนฉาก + ปุ่มกลับหน้าหลัก ======
+    const homeBtn = document.getElementById('homeBtn');
+
     function showScene(id) {
       document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
       document.getElementById(id).classList.add('active');
       const nextBtn = document.getElementById('toHnyMsgBtn');
+      const hintBtn = document.getElementById('saturnHintBtn');
 
+      // แสดงปุ่มกลับหน้าหลักทุกฉากยกเว้นหน้าแรก
+      homeBtn.style.display = id === 'sceneIntro' ? 'none' : 'inline-flex';
+
+      // ซ่อนปุ่มดูวงแหวนตอนอยู่ในฉากจุดพลุ เพื่อไม่ให้บังบ้องพลุบนมือถือ
       if (id === 'sceneFireworksLaunch') {
+        hintBtn.style.display = 'none';
         if (litCount < totalRockets) {
           fuseActive = true;
           fuseCanvas.style.display = 'block';
@@ -1336,8 +1417,14 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
         fuseActive = false;
         fuseCanvas.style.display = 'none';
         nextBtn.style.display = 'none';
+        if (!isZoomed) hintBtn.style.display = 'block';
       }
     }
+
+    homeBtn.addEventListener('click', () => {
+      if (isZoomed) exitSaturnZoom();
+      showScene('sceneIntro');
+    });
 
     document.getElementById('toFireworksBtn').addEventListener('click', () => {
       if (!soundEnabled) toggleSound(true);
@@ -1465,7 +1552,10 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
       isZoomed = false;
       saturnWrap.classList.remove('zoomed');
       saturnZoomUI.classList.remove('active');
-      saturnHintBtn.style.display = 'block';
+      const currentScene = document.querySelector('.scene.active');
+      if (!currentScene || currentScene.id !== 'sceneFireworksLaunch') {
+        saturnHintBtn.style.display = 'block';
+      }
     }
 
     saturnWrap.addEventListener('click', () => {
@@ -1545,22 +1635,22 @@ const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
       e.target.value = '';
     });
 
-document.getElementById('saveMemoryBtn').addEventListener('click', async () => {
-   const text = document.getElementById('memoryText').value;
-   await dbSaveMemory('text', text);
-   if (currentMemoryImage) {
-     await dbSaveMemory('image', currentMemoryImage);
-   }
-   if (GAS_WEBAPP_URL) {
-     fetch(GAS_WEBAPP_URL, {
-       method: 'POST',
-       mode: 'no-cors',
-       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-       body: JSON.stringify({ type: 'memory_text', text })
-     }).catch(err => console.warn('Save text to Drive failed:', err));
-   }
-   showToast('💾 บันทึกความทรงจำและซิงค์ขึ้น Google Drive แล้ว');
- });
+    document.getElementById('saveMemoryBtn').addEventListener('click', async () => {
+      const text = document.getElementById('memoryText').value;
+      await dbSaveMemory('text', text);
+      if (currentMemoryImage) {
+        await dbSaveMemory('image', currentMemoryImage);
+      }
+      if (GAS_WEBAPP_URL) {
+        fetch(GAS_WEBAPP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ type: 'memory_text', text })
+        }).catch(err => console.warn('Save text to Drive failed:', err));
+      }
+      showToast('💾 บันทึกความทรงจำและซิงค์ขึ้น Google Drive แล้ว');
+    });
 
     function readFileAsDataURL(file) {
       return new Promise((resolve, reject) => {
@@ -1571,9 +1661,8 @@ document.getElementById('saveMemoryBtn').addEventListener('click', async () => {
       });
     }
 
-// ====== ดึงรูปภาพและข้อความจากไฟล์ใน GitHub Pages โดยตรง ======
+    // ====== ดึงรูปภาพและข้อความจากไฟล์ใน GitHub Pages โดยตรง ======
     async function loadPhotosFromCloud() {
-      // 1. โหลดรูปวงแหวนดาวเสาร์
       if (STATIC_SATURN_PHOTOS.length > 0) {
         saturnPhotos = STATIC_SATURN_PHOTOS.map((src, idx) => ({
           id: 'static_' + idx,
@@ -1582,7 +1671,6 @@ document.getElementById('saveMemoryBtn').addEventListener('click', async () => {
         renderSaturnRingPhotos();
       }
 
-      // 2. โหลดรูปการ์ดความทรงจำ
       if (STATIC_MEMORY_IMAGE) {
         currentMemoryImage = STATIC_MEMORY_IMAGE;
         const preview = document.getElementById('memoryPreview');
@@ -1590,7 +1678,6 @@ document.getElementById('saveMemoryBtn').addEventListener('click', async () => {
         preview.style.display = 'block';
       }
 
-      // 3. โหลดข้อความจากไฟล์ memory.txt
       if (STATIC_MEMORY_TEXT_FILE) {
         try {
           const res = await fetch(STATIC_MEMORY_TEXT_FILE + '?t=' + Date.now());
