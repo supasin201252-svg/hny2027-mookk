@@ -496,34 +496,37 @@
 
     /* การ์ดความทรงจำ (หลังกดตกลง) */
     .memory-card {
-      margin-top: 16px;
+      margin-top: 14px;
       background: rgba(8, 13, 30, 0.65);
       border: 1px dashed rgba(255, 217, 125, 0.45);
       border-radius: 18px;
-      padding: 14px;
+      padding: 12px;
       text-align: center;
     }
     #memoryPreview {
       width: 100%;
-      max-height: 220px;
-      object-fit: cover;
+      max-height: 36vh;
+      object-fit: contain;
+      background: rgba(0, 0, 0, 0.2);
       border-radius: 12px;
       display: none;
       margin-bottom: 10px;
     }
     textarea#memoryText {
       width: 100%;
-      min-height: 76px;
+      min-height: 60px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.08);
       color: var(--text-main);
       font-family: inherit;
       font-size: 14px;
+      line-height: 1.6;
       padding: 10px 12px;
-      resize: vertical;
+      resize: none;
+      overflow: hidden;
       outline: none;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     textarea#memoryText::placeholder { color: rgba(255, 255, 255, 0.5); }
 
@@ -715,9 +718,9 @@
 
   <!-- ฉากที่ 5: ฉลองเมื่อกดตกลง + การ์ดความทรงจำ -->
   <section class="scene" id="sceneCelebrate">
-    <div class="card" style="max-height: 88vh; overflow-y: auto;">
+    <div class="card" style="max-height: 90vh; overflow-y: auto; padding: 20px 18px;">
       <h1>เย้! เป็นแฟนกันแล้วนะ 💖</h1>
-      <p class="subtitle" style="margin-bottom: 10px;">ขอบคุณนะครับคุณมุก สัญญาว่าจะรักและดูแลให้ดีที่สุดเลย</p>
+      <p class="subtitle" style="margin-bottom: 8px; font-size: 14px;">ขอบคุณนะครับคุณมุก สัญญาว่าจะรักและดูแลให้ดีที่สุดเลย</p>
 
       <div class="memory-card">
         <img id="memoryPreview" alt="ความทรงจำของเรา" />
@@ -729,9 +732,10 @@
         </div>
       </div>
 
-      <div class="btn-row" style="margin-top: 14px;">
+      <div class="btn-row" style="margin-top: 12px; gap: 8px;">
         <button class="btn btn-soft btn-sm" id="openSaturnFromCelebrate">🪐 ดูรูปในวงแหวนดาวเสาร์</button>
         <button class="btn btn-soft btn-sm" id="replayFwBtn">🎆 จุดพลุฉลองอีก</button>
+        <button class="btn btn-gold btn-sm" id="backHomeFromCelebrate">🏠 กลับหน้าแรก</button>
       </div>
     </div>
   </section>
@@ -777,9 +781,9 @@
 
     // ====== ตั้งเวลาเป้าหมาย ======
     // 1) สำหรับทดสอบ:
-    const NEW_YEAR_TARGET = new Date('2026-12-29T22:25:00+07:00').getTime(); //เวลาทดสอบ
+    // const NEW_YEAR_TARGET = new Date('2026-12-29T22:25:00+07:00').getTime(); //เวลาทดสอบ
     // 2) เมื่อใช้งานจริง ให้ใส่ // หน้าบรรทัดบน และเอา // หน้าบรรทัดล่างออก:
-    // const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
+    const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
 
     function updateCountdown() {
       const now = Date.now();
@@ -842,6 +846,16 @@
     }
 
     applyOwnerPermissions();
+
+    // ====== ปรับความสูงกล่องข้อความอัตโนมัติให้เห็นครบทั้งหมด ======
+    function autoResizeMemoryText() {
+      const el = document.getElementById('memoryText');
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    }
+
+    document.getElementById('memoryText').addEventListener('input', autoResizeMemoryText);
 
     // ====== ระบบเสียงสังเคราะห์ & เพลงพื้นหลังโรแมนติก (Web Audio API) ======
     let audioCtx = null;
@@ -1448,9 +1462,18 @@
         nextBtn.style.display = 'none';
         if (!isZoomed) hintBtn.style.display = 'block';
       }
+
+      if (id === 'sceneCelebrate') {
+        setTimeout(autoResizeMemoryText, 50);
+      }
     }
 
     homeBtn.addEventListener('click', () => {
+      if (isZoomed) exitSaturnZoom();
+      showScene('sceneIntro');
+    });
+
+    document.getElementById('backHomeFromCelebrate').addEventListener('click', () => {
       if (isZoomed) exitSaturnZoom();
       showScene('sceneIntro');
     });
@@ -1680,6 +1703,7 @@
       }
       if (savedText) {
         document.getElementById('memoryText').value = savedText;
+        autoResizeMemoryText();
       }
     }
 
@@ -1746,6 +1770,7 @@
           if (res.ok) {
             const text = await res.text();
             document.getElementById('memoryText').value = text;
+            autoResizeMemoryText();
           }
         } catch (err) {
           console.warn('Load memory.txt failed:', err);
