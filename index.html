@@ -224,6 +224,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
     }
     .ring-photo-item:hover {
       box-shadow: 0 0 14px rgba(255, 217, 125, 0.9);
@@ -286,6 +287,13 @@
       background: radial-gradient(circle at center, rgba(4, 7, 20, 0.22) 0%, rgba(2, 4, 12, 0.78) 100%);
     }
     #saturnZoomUI.active { display: flex; }
+
+    /* ซ่อนการ์ดข้อความด้านหลังตอนซูมดาวเสาร์ ไม่ให้บังรูปหรือแย่งการกด */
+    body.saturn-open .scene.active {
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .zoom-bar {
       pointer-events: auto;
       display: flex;
@@ -317,7 +325,7 @@
       justify-content: center;
       padding: 24px 18px;
       text-align: center;
-      transition: opacity 0.5s ease;
+      transition: opacity 0.35s ease;
     }
     .scene.active { display: flex; animation: fadeUp 0.65s ease; }
 
@@ -524,7 +532,7 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(2, 4, 12, 0.88);
+      background: rgba(2, 4, 12, 0.9);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -533,14 +541,38 @@
       backdrop-filter: blur(8px);
     }
     #photoModal.active { display: flex; }
+    .modal-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      max-width: 96vw;
+    }
     #photoModal img {
-      max-width: min(92vw, 560px);
+      max-width: min(76vw, 540px);
       max-height: 70vh;
       border-radius: 16px;
       border: 2px solid rgba(255, 217, 125, 0.5);
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
-      margin-bottom: 16px;
     }
+    .nav-arrow {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 217, 125, 0.55);
+      background: rgba(16, 26, 58, 0.85);
+      color: var(--gold);
+      font-size: 24px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      backdrop-filter: blur(8px);
+    }
+    .nav-arrow:active { transform: scale(0.92); }
 
     /* หัวใจลอย */
     .heart-float {
@@ -607,9 +639,11 @@
   <!-- UI ตอนซูมดูดาวเสาร์ -->
   <div id="saturnZoomUI">
     <div class="zoom-bar">
-      <span class="zoom-tip">ลาก/ปัดซ้าย-ขวาเพื่อหมุนวงแหวน • แตะรูปเพื่อดูเต็มจอ</span>
+      <span class="zoom-tip">ลาก/ปัดซ้าย-ขวา หรือกดลูกศรเพื่อเลื่อนดู • แตะรูปเพื่อดูเต็มจอ</span>
     </div>
     <div class="zoom-bar">
+      <button class="btn btn-soft btn-sm" id="ringPrevBtn" aria-label="หมุนซ้าย">‹ ก่อนหน้า</button>
+      <button class="btn btn-soft btn-sm" id="ringNextBtn" aria-label="หมุนขวา">ถัดไป ›</button>
       <label class="btn btn-gold btn-sm" for="saturnPhotoInput">➕ เพิ่มรูปเข้าวงแหวนดาวเสาร์</label>
       <input type="file" id="saturnPhotoInput" accept="image/*" multiple />
       <button class="btn btn-soft btn-sm" id="zoomOutBtn">← ย้อนกลับ / ซูมออก</button>
@@ -702,9 +736,13 @@
     </div>
   </section>
 
-  <!-- Modal ดูรูปเต็มจอจากดาวเสาร์ -->
+  <!-- Modal ดูรูปเต็มจอจากดาวเสาร์ พร้อมลูกศรเลื่อนซ้าย-ขวา -->
   <div id="photoModal">
-    <img id="modalImg" alt="รูปความทรงจำ" />
+    <div class="modal-stage">
+      <button class="nav-arrow" id="modalPrevBtn" aria-label="รูปก่อนหน้า">‹</button>
+      <img id="modalImg" alt="รูปความทรงจำ" />
+      <button class="nav-arrow" id="modalNextBtn" aria-label="รูปถัดไป">›</button>
+    </div>
     <div class="btn-row">
       <button class="btn btn-soft btn-sm" id="deleteSaturnPhotoBtn">🗑️ ลบรูปนี้</button>
       <button class="btn btn-gold btn-sm" id="closeModalBtn">ปิด</button>
@@ -1077,7 +1115,6 @@
       const scale = window.innerWidth < 600 ? 0.24 : 0.34;
       for (let i = 0; i < count; i++) {
         const t = (Math.PI * 2 * i) / count;
-        // สมการเส้นโค้งรูปหัวใจ
         const hx = 16 * Math.pow(Math.sin(t), 3);
         const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
         const jitter = 0.92 + Math.random() * 0.16;
@@ -1189,7 +1226,7 @@
     let pointerDown = false;
     let pointerPos = { x: 0, y: 0 };
     let litCount = 0;
-    let nextOrder = 0; // ลำดับลูกถัดไปที่อนุญาตให้จุด (0 = ลูกที่ 1)
+    let nextOrder = 0;
     const totalRockets = 5;
     let fuseActive = false;
 
@@ -1197,7 +1234,6 @@
       const w = window.innerWidth;
       const h = window.innerHeight;
       const baseY = h - 98;
-      // ขยับพลุให้เรียงชิดกันตรงกลางมากขึ้นทั้งบนมือถือและคอม
       const gap = Math.min(72, Math.max(48, (w - 64) / totalRockets));
       const totalSpan = gap * (totalRockets - 1);
       const startX = (w - totalSpan) / 2;
@@ -1268,7 +1304,6 @@
           fuseCtx.save();
           fuseCtx.translate(r.x, r.y);
 
-          // หัวจรวด
           fuseCtx.beginPath();
           fuseCtx.moveTo(0, -48);
           fuseCtx.lineTo(-15, -24);
@@ -1277,20 +1312,17 @@
           fuseCtx.fillStyle = r.color;
           fuseCtx.fill();
 
-          // ลำตัวบ้องพลุ
           fuseCtx.fillStyle = '#f8f9fa';
           fuseCtx.fillRect(-12, -24, 24, 34);
           fuseCtx.fillStyle = r.color;
           fuseCtx.fillRect(-12, -12, 24, 9);
 
-          // ตัวเลขลำดับกำกับ (1-5) บนตัวบ้องพลุ
           fuseCtx.fillStyle = r.id === nextOrder || r.state === 'burning' ? '#111827' : '#64748b';
           fuseCtx.font = 'bold 14px "Noto Sans Thai", sans-serif';
           fuseCtx.textAlign = 'center';
           fuseCtx.textBaseline = 'middle';
           fuseCtx.fillText(String(r.id + 1), 0, -2);
 
-          // ชนวน
           const remaining = 1 - r.burnProgress;
           const currentLen = r.fuseLen * remaining;
           fuseCtx.beginPath();
@@ -1300,7 +1332,6 @@
           fuseCtx.lineWidth = r.id === nextOrder ? 3.8 : 2.6;
           fuseCtx.stroke();
 
-          // วงกลมเรืองแสงเฉพาะลูกถัดไปที่ต้องจุด
           if (r.state === 'ready' && r.id === nextOrder) {
             const pulse = 0.55 + Math.sin(Date.now() * 0.009) * 0.3;
             fuseCtx.beginPath();
@@ -1396,10 +1427,8 @@
       const nextBtn = document.getElementById('toHnyMsgBtn');
       const hintBtn = document.getElementById('saturnHintBtn');
 
-      // แสดงปุ่มกลับหน้าหลักทุกฉากยกเว้นหน้าแรก
       homeBtn.style.display = id === 'sceneIntro' ? 'none' : 'inline-flex';
 
-      // ซ่อนปุ่มดูวงแหวนตอนอยู่ในฉากจุดพลุ เพื่อไม่ให้บังบ้องพลุบนมือถือ
       if (id === 'sceneFireworksLaunch') {
         hintBtn.style.display = 'none';
         if (litCount < totalRockets) {
@@ -1481,7 +1510,7 @@
       spawnHearts();
     });
 
-    // ====== ดาวเสาร์หมุน 3 มิติ + แกลเลอรีวงแหวน ======
+    // ====== ดาวเสาร์หมุน 3 มิติ + แกลเลอรีวงแหวน + ลูกศรเลื่อนรูป ======
     const saturnWrap = document.getElementById('saturnWrap');
     const ringPhotosEl = document.getElementById('ringPhotos');
     const saturnZoomUI = document.getElementById('saturnZoomUI');
@@ -1491,8 +1520,19 @@
     let ringAngle = 0;
     let isZoomed = false;
     let isDragging = false;
+    let dragMoved = false;
     let lastX = 0;
     let selectedPhotoId = null;
+    let selectedPhotoIndex = -1;
+
+    function openPhotoModalByIndex(idx) {
+      if (!saturnPhotos.length) return;
+      selectedPhotoIndex = (idx + saturnPhotos.length) % saturnPhotos.length;
+      const photo = saturnPhotos[selectedPhotoIndex];
+      selectedPhotoId = photo.id;
+      document.getElementById('modalImg').src = photo.dataUrl;
+      document.getElementById('photoModal').classList.add('active');
+    }
 
     function renderSaturnRingPhotos() {
       ringPhotosEl.innerHTML = '';
@@ -1513,15 +1553,15 @@
         img.src = photo.dataUrl;
         item.appendChild(img);
 
-        item.addEventListener('click', (e) => {
+        item.addEventListener('pointerdown', () => { dragMoved = false; });
+        item.addEventListener('pointerup', (e) => {
           e.stopPropagation();
+          if (dragMoved) return;
           if (!isZoomed) {
             enterSaturnZoom();
             return;
           }
-          selectedPhotoId = photo.id;
-          document.getElementById('modalImg').src = photo.dataUrl;
-          document.getElementById('photoModal').classList.add('active');
+          openPhotoModalByIndex(idx);
         });
         ringPhotosEl.appendChild(item);
       });
@@ -1544,12 +1584,14 @@
 
     function enterSaturnZoom() {
       isZoomed = true;
+      document.body.classList.add('saturn-open');
       saturnWrap.classList.add('zoomed');
       saturnZoomUI.classList.add('active');
       saturnHintBtn.style.display = 'none';
     }
     function exitSaturnZoom() {
       isZoomed = false;
+      document.body.classList.remove('saturn-open');
       saturnWrap.classList.remove('zoomed');
       saturnZoomUI.classList.remove('active');
       const currentScene = document.querySelector('.scene.active');
@@ -1565,14 +1607,34 @@
     document.getElementById('zoomOutBtn').addEventListener('click', exitSaturnZoom);
     document.getElementById('openSaturnFromCelebrate').addEventListener('click', enterSaturnZoom);
 
+    document.getElementById('ringPrevBtn').addEventListener('click', () => {
+      const step = saturnPhotos.length ? (Math.PI * 2) / saturnPhotos.length : 0.6;
+      ringAngle += step;
+    });
+    document.getElementById('ringNextBtn').addEventListener('click', () => {
+      const step = saturnPhotos.length ? (Math.PI * 2) / saturnPhotos.length : 0.6;
+      ringAngle -= step;
+    });
+
+    document.getElementById('modalPrevBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPhotoModalByIndex(selectedPhotoIndex - 1);
+    });
+    document.getElementById('modalNextBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPhotoModalByIndex(selectedPhotoIndex + 1);
+    });
+
     saturnWrap.addEventListener('pointerdown', (e) => {
       if (!isZoomed) return;
       isDragging = true;
+      dragMoved = false;
       lastX = e.clientX;
     });
     window.addEventListener('pointermove', (e) => {
       if (!isDragging) return;
       const dx = e.clientX - lastX;
+      if (Math.abs(dx) > 4) dragMoved = true;
       lastX = e.clientX;
       ringAngle += dx * 0.012;
     });
