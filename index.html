@@ -668,9 +668,29 @@
     // ====== ตรวจสอบโหมดเจ้าของ (เติม ?admin=1 ต่อท้ายลิงก์) ======
     const IS_OWNER = new URLSearchParams(window.location.search).get('admin') === '1';
 
+    // ====== กำหนดไฟล์รูปและข้อความที่อัปโหลดไว้บน GitHub (คู่กับ index.html) ======
+const STATIC_SATURN_PHOTOS = [
+  'saturn1.jpg',
+  'saturn2.jpg',
+  'saturn3.jpg',
+  'saturn4.jpg',
+  'saturn5.jpg',
+  'saturn6.jpg',
+  'saturn7.jpg',
+  'saturn8.jpg',
+  'saturn9.jpg',
+  'saturn10.jpg',
+  'saturn11.jpg',
+  // ถ้ามีรูปเพิ่มให้ใส่ต่อท้ายได้เลย เช่น 'saturn4.jpg',
+];
+const STATIC_MEMORY_IMAGE = 'memory.jpg';
+const STATIC_MEMORY_TEXT_FILE = 'memory.txt';
+
     // ====== ตั้งเวลาเป้าหมาย (ประกาศแค่ครั้งเดียว!) ======
     // 1) สำหรับทดสอบ (ตั้งเวลาอีกไม่กี่นาทีข้างหน้า):
-    const NEW_YEAR_TARGET = new Date('2026-12-29T22:25:00+07:00').getTime();
+    const NEW_YEAR_TARGET = new Date('2026-12-29T22:25:00+07:00').getTime(); //เวลาทดสอบ
+
+    //const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime(); //ใช้งานจริง
 
     // 2) เมื่อทดสอบเสร็จแล้ว ให้ใส่ // หน้าบรรทัดบน แล้วเอา // หน้าบรรทัดล่างออก:
     // const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
@@ -1551,34 +1571,38 @@ document.getElementById('saveMemoryBtn').addEventListener('click', async () => {
       });
     }
 
-    // ====== ดึงรูปจาก Google Drive (ผ่าน GAS doGet) ======
-async function loadPhotosFromCloud() {
-   if (!GAS_WEBAPP_URL) return;
-   try {
-     const res = await fetch(GAS_WEBAPP_URL);
-     const data = await res.json();
-     if (data.status !== 'ok') return;
+// ====== ดึงรูปภาพและข้อความจากไฟล์ใน GitHub Pages โดยตรง ======
+    async function loadPhotosFromCloud() {
+      // 1. โหลดรูปวงแหวนดาวเสาร์
+      if (STATIC_SATURN_PHOTOS.length > 0) {
+        saturnPhotos = STATIC_SATURN_PHOTOS.map((src, idx) => ({
+          id: 'static_' + idx,
+          dataUrl: src
+        }));
+        renderSaturnRingPhotos();
+      }
 
-     // โหลดรูปวงแหวนดาวเสาร์
-     if (Array.isArray(data.saturn) && data.saturn.length > 0) {
-       saturnPhotos = data.saturn;
-       renderSaturnRingPhotos();
-     }
-     // โหลดรูปการ์ดความทรงจำ
-     if (data.memory && data.memory.dataUrl) {
-       currentMemoryImage = data.memory.dataUrl;
-       const preview = document.getElementById('memoryPreview');
-       preview.src = data.memory.dataUrl;
-       preview.style.display = 'block';
-     }
-     // โหลดข้อความการ์ดความทรงจำ
-     if (typeof data.memoryText === 'string' && data.memoryText.trim() !== '') {
-       document.getElementById('memoryText').value = data.memoryText;
-     }
-   } catch (err) {
-     console.warn('Load from Drive failed:', err);
-   }
- }
+      // 2. โหลดรูปการ์ดความทรงจำ
+      if (STATIC_MEMORY_IMAGE) {
+        currentMemoryImage = STATIC_MEMORY_IMAGE;
+        const preview = document.getElementById('memoryPreview');
+        preview.src = STATIC_MEMORY_IMAGE;
+        preview.style.display = 'block';
+      }
+
+      // 3. โหลดข้อความจากไฟล์ memory.txt
+      if (STATIC_MEMORY_TEXT_FILE) {
+        try {
+          const res = await fetch(STATIC_MEMORY_TEXT_FILE + '?t=' + Date.now());
+          if (res.ok) {
+            const text = await res.text();
+            document.getElementById('memoryText').value = text;
+          }
+        } catch (err) {
+          console.warn('Load memory.txt failed:', err);
+        }
+      }
+    }
 
     // ====== เริ่มทำงาน ======
     (async function init() {
