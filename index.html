@@ -865,12 +865,22 @@
     let bgmStep = 0;
     const soundBtn = document.getElementById('soundToggleBtn');
 
-    function ensureAudioCtx() {
+function ensureAudioCtx() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (AudioContextClass) audioCtx = new AudioContextClass();
       }
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      // ปลดล็อกเสียงบน iOS Safari
+      if (audioCtx) {
+        const buffer = audioCtx.createBuffer(1, 1, 22050);
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioCtx.destination);
+        source.start(0);
+      }
     }
 
     function createNoiseBuffer(duration = 1) {
@@ -891,7 +901,7 @@
       filter.frequency.value = 3400;
       filter.Q.value = 1.6;
       const gain = audioCtx.createGain();
-      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.008, audioCtx.currentTime + 0.62);
       src.connect(filter).connect(gain).connect(audioCtx.destination);
       src.start();
@@ -907,7 +917,7 @@
       filter.frequency.exponentialRampToValueAtTime(1900, audioCtx.currentTime + 0.55);
       const gain = audioCtx.createGain();
       gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.14, audioCtx.currentTime + 0.14);
+      gain.gain.linearRampToValueAtTime(0.26, audioCtx.currentTime + 0.14);
       gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.68);
       src.connect(filter).connect(gain).connect(audioCtx.destination);
       src.start();
@@ -921,7 +931,7 @@
       osc.frequency.setValueAtTime(150, now);
       osc.frequency.exponentialRampToValueAtTime(34, now + 0.45);
       const oscGain = audioCtx.createGain();
-      oscGain.gain.setValueAtTime(0.28, now);
+      oscGain.gain.setValueAtTime(0.45, now);
       oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
       osc.connect(oscGain).connect(audioCtx.destination);
       osc.start(now);
@@ -934,7 +944,7 @@
       filter.frequency.setValueAtTime(1800, now);
       filter.frequency.exponentialRampToValueAtTime(280, now + 0.72);
       const nGain = audioCtx.createGain();
-      nGain.gain.setValueAtTime(0.18, now);
+      nGain.gain.setValueAtTime(0.32, now);
       nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
       noise.connect(filter).connect(nGain).connect(audioCtx.destination);
       noise.start(now);
@@ -974,8 +984,8 @@
         if (!soundEnabled) return;
         const m = melodyNotes[bgmStep % melodyNotes.length];
         const b = bassNotes[bgmStep % bassNotes.length];
-        playNote(m, 0.9, 0.045, 'triangle');
-        if (bgmStep % 2 === 0) playNote(b, 1.6, 0.035, 'sine');
+        playNote(m, 0.9, 0.10, 'triangle');
+        if (bgmStep % 2 === 0) playNote(b, 1.6, 0.07, 'sine');
         bgmStep++;
       }, 620);
     }
