@@ -236,6 +236,7 @@
       left: 16px;
       bottom: 16px;
       z-index: 25;
+      display: none;
       background: rgba(16, 26, 58, 0.8);
       border: 1px solid rgba(255, 217, 125, 0.45);
       color: var(--gold);
@@ -783,7 +784,7 @@
     // 1) สำหรับทดสอบ:
     // const NEW_YEAR_TARGET = new Date('2026-12-29T22:25:00+07:00').getTime(); //เวลาทดสอบ
     // 2) เมื่อใช้งานจริง ให้ใส่ // หน้าบรรทัดบน และเอา // หน้าบรรทัดล่างออก:
-    const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
+     const NEW_YEAR_TARGET = new Date('2027-01-01T00:00:00+07:00').getTime();
 
     function updateCountdown() {
       const now = Date.now();
@@ -1432,8 +1433,9 @@
     });
     window.addEventListener('pointerup', () => { pointerDown = false; });
 
-    // ====== เปลี่ยนฉาก + ปุ่มกลับหน้าหลัก ======
+    // ====== เปลี่ยนฉาก + ปุ่มกลับหน้าหลัก + ล็อกวงแหวนในหน้าแรก ======
     const homeBtn = document.getElementById('homeBtn');
+    let saturnUnlocked = false;
 
     function showScene(id) {
       document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
@@ -1442,6 +1444,10 @@
       const hintBtn = document.getElementById('saturnHintBtn');
 
       homeBtn.style.display = id === 'sceneIntro' ? 'none' : 'inline-flex';
+
+      if (id !== 'sceneIntro') {
+        saturnUnlocked = true;
+      }
 
       if (id === 'sceneFireworksLaunch') {
         hintBtn.style.display = 'none';
@@ -1460,7 +1466,8 @@
         fuseActive = false;
         fuseCanvas.style.display = 'none';
         nextBtn.style.display = 'none';
-        if (!isZoomed) hintBtn.style.display = 'block';
+        const canShowSaturn = IS_OWNER || saturnUnlocked;
+        hintBtn.style.display = (!isZoomed && canShowSaturn) ? 'block' : 'none';
       }
 
       if (id === 'sceneCelebrate') {
@@ -1606,6 +1613,10 @@
     }
 
     function enterSaturnZoom() {
+      if (!IS_OWNER && !saturnUnlocked) {
+        showToast('🔒 ไปจุดพลุปีใหม่ก่อนนะ ถึงจะเปิดดูวงแหวนได้ครับ');
+        return;
+      }
       isZoomed = true;
       document.body.classList.add('saturn-open');
       saturnWrap.classList.add('zoomed');
@@ -1618,7 +1629,8 @@
       saturnWrap.classList.remove('zoomed');
       saturnZoomUI.classList.remove('active');
       const currentScene = document.querySelector('.scene.active');
-      if (!currentScene || currentScene.id !== 'sceneFireworksLaunch') {
+      const canShowSaturn = IS_OWNER || saturnUnlocked;
+      if (canShowSaturn && (!currentScene || currentScene.id !== 'sceneFireworksLaunch')) {
         saturnHintBtn.style.display = 'block';
       }
     }
@@ -1795,6 +1807,7 @@
         console.warn('IndexedDB error:', err);
       }
       animateSaturn();
+      document.getElementById('saturnHintBtn').style.display = IS_OWNER ? 'block' : 'none';
     })();
   </script>
 </body>
